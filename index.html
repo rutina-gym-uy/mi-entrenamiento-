@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<title>Mi Entrenamiento</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-192.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header><img src="iconos/icono-192.png" alt=""><h1>MI ENTRENAMIENTO</h1></header>
+<main id="vista"></main>
+<div id="timer" hidden>
+  <span>Descanso</span><strong id="t-num">0:00</strong>
+  <button data-a="t-mas" data-s="-15">−15</button><button data-a="t-mas" data-s="15">+15</button><button data-a="t-fin">Saltar</button>
+</div>
+<div id="aviso" role="status"></div>
+<nav id="menu">
+  <a href="#inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Inicio</a>
+  <a href="#rutina"><svg viewBox="0 0 24 24"><path d="M2 12h2m16 0h2M6 6v12m-2-9v6m14-9v12m2-9v6M6 12h12"/></svg>Rutina</a>
+  <a href="#historial"><svg viewBox="0 0 24 24"><path d="M4 5h16v16H4zM4 10h16M8 3v4m8-4v4"/></svg>Historial</a>
+  <a href="#progreso"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-5 3 3 6-7"/></svg>Progreso</a>
+  <a href="#ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9M13 4v6M7 14v6"/></svg>Ajustes</a>
+</nav>
+<script src="datos.js"></script>
+<script src="db.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
