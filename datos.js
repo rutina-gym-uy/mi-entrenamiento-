@@ -1,41 +1,95 @@
-// Rutina original. Cada ejercicio tiene un id: si se repite en dos días, comparte historial.
-const RUTINA_ORIGINAL = (() => {
-  const ej = (nombre, grupo, descanso) => ({ nombre, grupo, descanso });
-  const ejercicios = {
-    'sentadilla': ej('Sentadilla con barra', 'Cuádriceps y glúteos', 150),
-    'prensa': ej('Prensa de piernas', 'Cuádriceps y glúteos', 120),
-    'extension': ej('Extensión de cuádriceps', 'Cuádriceps', 75),
-    'press-maquina': ej('Press de pecho en máquina', 'Pecho', 90),
-    'remo-polea': ej('Remo sentado en polea', 'Espalda', 90),
-    'jalon': ej('Jalón al pecho', 'Espalda (dorsales)', 90),
-    'press-banca': ej('Press de banca', 'Pecho', 150),
-    'remo-maquina': ej('Remo en máquina', 'Espalda', 90),
-    'press-incl-manc': ej('Press inclinado con mancuernas', 'Pecho superior', 90),
-    'laterales': ej('Elevaciones laterales', 'Hombros', 60),
-    'curl-biceps': ej('Curl de bíceps', 'Bíceps', 60),
-    'triceps': ej('Extensión de tríceps en polea', 'Tríceps', 60),
-    'rumano': ej('Peso muerto rumano', 'Femorales y glúteos', 150),
-    'curl-femoral': ej('Curl femoral en máquina', 'Femorales', 90),
-    'hip-thrust': ej('Hip thrust', 'Glúteos', 120),
-    'bulgara': ej('Sentadilla búlgara', 'Cuádriceps y glúteos', 90),
-    'gemelos': ej('Gemelos en máquina', 'Gemelos', 60),
-    'aperturas': ej('Aperturas de pecho en máquina', 'Pecho', 60),
-    'face-pull': ej('Face pull en polea', 'Hombro posterior', 60),
-    'press-incl-maq': ej('Press inclinado en máquina', 'Pecho superior', 90),
-  };
-  for (const id in ejercicios) ejercicios[id].fotos = [`img/${id}-0.jpg`, `img/${id}-1.jpg`];
-  const d = (id, nombre, lista, opcional = false) => ({
-    id, nombre, opcional,
-    items: lista.map(([e, series, reps]) => ({ ej: e, series, reps })),
-  });
-  return {
-    ejercicios,
-    dias: [
-      d('d1', 'Cuádriceps y pecho', [['sentadilla',4,'8–10'],['prensa',3,'10–12'],['extension',3,'12–15'],['press-maquina',3,'8–12'],['remo-polea',3,'10–12']]),
-      d('d2', 'Torso completo', [['jalon',3,'10–12'],['press-banca',3,'8–10'],['remo-maquina',3,'10–12'],['press-incl-manc',2,'10–12'],['laterales',3,'12–15'],['curl-biceps',2,'10–12'],['triceps',2,'10–12']]),
-      d('d3', 'Femorales, glúteos y cuádriceps', [['rumano',3,'8–10'],['curl-femoral',3,'10–12'],['hip-thrust',3,'10–12'],['bulgara',2,'10 por pierna'],['gemelos',3,'12–15'],['aperturas',2,'12–15'],['face-pull',2,'12–15']]),
-      d('d4', 'Opcional', [['press-incl-maq',3,'10–12'],['jalon',3,'10–12'],['remo-polea',3,'10–12'],['laterales',3,'12–15'],['curl-biceps',3,'10–12'],['triceps',3,'10–12'],['gemelos',3,'15–20']], true),
-    ],
-  };
+// Catálogo de ejercicios: id|músculo|nombre. Las alternativas son los del mismo músculo.
+const CATALOGO = `
+sentadilla|Cuádriceps|Sentadilla con barra
+sentadilla-frontal|Cuádriceps|Sentadilla frontal
+sentadilla-smith|Cuádriceps|Sentadilla en máquina Smith
+hack|Cuádriceps|Sentadilla hack
+prensa|Cuádriceps|Prensa de piernas
+extension|Cuádriceps|Extensión de cuádriceps
+bulgara|Cuádriceps|Sentadilla búlgara
+estocadas|Cuádriceps|Estocadas con mancuernas
+goblet|Cuádriceps|Sentadilla goblet
+peso-muerto|Femorales y glúteos|Peso muerto
+rumano|Femorales y glúteos|Peso muerto rumano
+curl-femoral|Femorales y glúteos|Curl femoral acostado
+curl-femoral-sentado|Femorales y glúteos|Curl femoral sentado
+hip-thrust|Femorales y glúteos|Hip thrust
+sumo|Femorales y glúteos|Sentadilla sumo
+buenos-dias|Femorales y glúteos|Buenos días
+puente|Femorales y glúteos|Puente de glúteos
+patada-gluteo|Femorales y glúteos|Patada de glúteo
+gemelos-sentado|Pantorrillas|Pantorrillas sentado
+gemelos|Pantorrillas|Pantorrillas parado
+gemelos-prensa|Pantorrillas|Pantorrillas en prensa
+gemelos-manc|Pantorrillas|Pantorrillas con mancuernas
+press-banca|Pecho|Press banco plano
+press-manc|Pecho|Press plano con mancuernas
+press-maquina|Pecho|Press de pecho en máquina
+press-inclinado|Pecho|Press banco inclinado
+press-incl-manc|Pecho|Press inclinado con mancuernas
+press-incl-maq|Pecho|Press inclinado en máquina
+aperturas|Pecho|Aperturas en máquina
+aperturas-manc|Pecho|Aperturas con mancuernas
+aperturas-cable|Pecho|Aperturas con cable
+pullover|Pecho|Pullover con mancuerna
+fondos|Pecho|Fondos en paralelas
+flexiones|Pecho|Flexiones de brazos
+jalon|Espalda|Jalones abiertos
+jalon-cerrado|Espalda|Jalón agarre cerrado
+dominadas|Espalda|Dominadas
+remo-polea|Espalda|Remo bajo en polea
+remo-maquina|Espalda|Remo en máquina
+serrucho|Espalda|Serrucho (remo con mancuerna)
+remo-barra|Espalda|Remo con barra
+remo-t|Espalda|Remo en T
+pullover-polea|Espalda|Pullover en polea
+hiperext|Espalda|Hiperextensiones
+triceps-soga|Tríceps|Tríceps con soga
+triceps|Tríceps|Tríceps en polea con barra
+tras-nuca|Tríceps|Tríceps tras la nuca
+al-hombro|Tríceps|Tríceps con mancuerna al hombro
+frances|Tríceps|Press francés
+press-cerrado|Tríceps|Press de banca agarre cerrado
+fondos-banco|Tríceps|Fondos en banco
+patada-triceps|Tríceps|Patada de tríceps
+press-hombro|Hombros|Press de hombros con mancuernas
+press-militar|Hombros|Press militar con barra
+press-hombro-maq|Hombros|Press de hombros en máquina
+arnold|Hombros|Press Arnold
+laterales|Hombros|Vuelos laterales
+laterales-cable|Hombros|Vuelos laterales en polea
+frontales|Hombros|Vuelos frontales
+posteriores|Hombros|Vuelos posteriores
+face-pull|Hombros|Face pull en polea
+remo-menton|Hombros|Remo al mentón
+trapecios|Trapecios|Encogimientos con mancuernas
+trapecios-barra|Trapecios|Encogimientos con barra
+trapecios-polea|Trapecios|Encogimientos en polea
+curl-parado|Bíceps|Curl de bíceps parado con barra
+curl-biceps|Bíceps|Curl con mancuernas
+curl-alternado|Bíceps|Curl alternado con mancuernas
+concentrado|Bíceps|Curl concentrado
+martillo|Bíceps|Curl martillo
+predicador|Bíceps|Curl predicador
+curl-inclinado|Bíceps|Curl en banco inclinado
+curl-polea|Bíceps|Curl en polea
+antebrazos|Antebrazos|Curl de muñeca
+antebrazos-inv|Antebrazos|Curl de muñeca invertido
+curl-inverso|Antebrazos|Curl inverso con barra
+granjero|Antebrazos|Caminata del granjero`.trim().split('\n').map(l => l.split('|'));
+
+const DESCANSOS = { sentadilla:150, 'peso-muerto':150, rumano:150, 'press-banca':150, prensa:120, 'hip-thrust':120 };
+const EJERCICIOS_BASE = Object.fromEntries(CATALOGO.map(([id, grupo, nombre]) => [id, { nombre, grupo, descanso: DESCANSOS[id] || 75 }]));
+
+// La rutina de Bruno. Todo se puede cambiar desde la app.
+const RUTINA_NUEVA = (() => {
+  const d = (id, nombre, lista, opcional = false) => ({ id, nombre, opcional,
+    items: lista.map(([ej, series, reps]) => ({ ej, series, reps })) });
+  return [
+    d('n1', 'Piernas y pecho', [['sentadilla',4,'8–10'],['prensa',3,'10–12'],['bulgara',3,'10 por pierna'],['extension',3,'12–15'],['gemelos-sentado',3,'15–20'],['press-banca',3,'8–10'],['aperturas',3,'12–15'],['pullover',3,'10–12']]),
+    d('n2', 'Espalda y tríceps', [['jalon',3,'10–12'],['remo-polea',3,'10–12'],['remo-maquina',3,'10–12'],['serrucho',3,'10–12'],['triceps-soga',3,'10–12'],['tras-nuca',3,'10–12'],['al-hombro',3,'10–12']]),
+    d('n3', 'Piernas, hombros y trapecios', [['peso-muerto',3,'8–10'],['sumo',3,'10–12'],['gemelos',3,'12–15'],['press-hombro',3,'8–12'],['laterales',3,'12–15'],['frontales',3,'12–15'],['trapecios',3,'12–15']]),
+    d('n4', 'Pecho, bíceps y antebrazos', [['press-inclinado',3,'8–12'],['aperturas-cable',3,'12–15'],['fondos',3,'8–12'],['curl-parado',3,'10–12'],['curl-alternado',3,'10–12'],['concentrado',3,'10–12'],['antebrazos',3,'15–20']], true),
+  ];
 })();
-const GRAFICOS_PRINCIPALES = ['sentadilla','prensa','extension','rumano','curl-femoral','hip-thrust','press-banca','remo-polea','remo-maquina'];
+const GRAFICOS_PRINCIPALES = ['sentadilla','prensa','extension','rumano','curl-femoral','hip-thrust','press-banca','remo-polea','remo-maquina','peso-muerto'];

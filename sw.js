@@ -1,7 +1,7 @@
 // Funciona sin conexión. Si cambiás archivos, subí el número de VERSION.
-const VERSION = 'mi-entrenamiento-v1';
-const ARCHIVOS = ["./", "index.html", "estilos.css", "datos.js", "db.js", "app.js", "manifest.json", "iconos/icono-192.png", "iconos/icono-512.png", "img/aperturas-0.jpg", "img/aperturas-1.jpg", "img/bulgara-0.jpg", "img/bulgara-1.jpg", "img/curl-biceps-0.jpg", "img/curl-biceps-1.jpg", "img/curl-femoral-0.jpg", "img/curl-femoral-1.jpg", "img/extension-0.jpg", "img/extension-1.jpg", "img/face-pull-0.jpg", "img/face-pull-1.jpg", "img/gemelos-0.jpg", "img/gemelos-1.jpg", "img/hip-thrust-0.jpg", "img/hip-thrust-1.jpg", "img/jalon-0.jpg", "img/jalon-1.jpg", "img/laterales-0.jpg", "img/laterales-1.jpg", "img/prensa-0.jpg", "img/prensa-1.jpg", "img/press-banca-0.jpg", "img/press-banca-1.jpg", "img/press-incl-manc-0.jpg", "img/press-incl-manc-1.jpg", "img/press-incl-maq-0.jpg", "img/press-incl-maq-1.jpg", "img/press-maquina-0.jpg", "img/press-maquina-1.jpg", "img/remo-maquina-0.jpg", "img/remo-maquina-1.jpg", "img/remo-polea-0.jpg", "img/remo-polea-1.jpg", "img/rumano-0.jpg", "img/rumano-1.jpg", "img/sentadilla-0.jpg", "img/sentadilla-1.jpg", "img/triceps-0.jpg", "img/triceps-1.jpg"];
-self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS))));
+const VERSION = 'mi-entrenamiento-v2';
+const ARCHIVOS = ["./", "index.html", "estilos.css", "fotos.js", "datos.js", "db.js", "app.js", "manifest.json", "iconos/icono-192.png", "iconos/icono-512.png"];
+self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('mi-entrenamiento-') && n !== VERSION).map(n => caches.delete(n))))));
 self.addEventListener('fetch', e => {
   if (e.request.method === 'GET') e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request)));
